@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{% if current_folder %}{{ current_folder.name }}{% else %}My Drive{% endif %} · minidrive{% endblock %}
+{% block content %}
+
+<div class="drive-shell">
+
+  <aside class="sidebar">
+    <button class="btn btn-primary btn-block" id="upload-trigger" type="button">+ Upload files</button>
+    <button class="btn btn-ghost btn-block" id="new-folder-trigger" type="button">+ New folder</button>
+
+    <div class="storage-meter">
+      <div class="storage-meter-label">
+        <span>Storage</span>
+        <span class="mono">{{ used | filesizeformat }} / {{ limit | filesizeformat }}</span>
+      </div>
+      <div class="storage-meter-track">
+        <div class="storage-meter-fill" style="width: {{ [(used / limit * 100) if limit else 0, 100] | min }}%;"></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="drive-main">
+
+    <nav class="breadcrumbs">
+      <a href="{{ url_for('drive.dashboard') }}" class="crumb {% if not current_folder %}crumb-active{% endif %}">My Drive</a>
+      {% for crumb in breadcrumbs %}
+        <span class="crumb-sep">/</span>
+        <a href="{{ url_for('drive.dashboard', folder_id=crumb.id) }}"
+           class="crumb {% if loop.last %}crumb-active{% endif %}">{{ crumb.name }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="listing" id="dropzone">
+
+      {% if not subfolders and not files %}
+        <div class="empty-state">
+          <div class="empty-mark">▤</div>
+          <p>This folder is empty.</p>
+          <p class="empty-sub">Drag files here, or use Upload to add something.</p>
+        </div>
+      {% else %}
+        <div class="listing-head">
+          <span class="col-name">Name</span>
+          <span class="col-size">Size</span>
+          <span class="col-date">Uploaded</span>
+          <span class="col-actions"></span>
+        </div>
+
+        {% for folder in subfolders %}
+        <div class="row row-folder">
+          <a class="row-name" href="{{ url_for('drive.dashboard', folder_id=folder.id) }}">
+            <span class="row-icon folder-icon">▤</span>{{ folder.name }}
+          </a>
+          <span class="col-size mono">—</span>
+          <span class="col-date mono">{{ folder.created_at.strftime('%d %b %Y') }}</span>
+          <span class="col-actions">
+            <form method="post" action="{{ url_for('drive.delete_folder', folder_id=folder.id) }}"
+                  onsubmit="return confirm('Delete folder \'{{ folder.name }}\' and everything inside it?');">
+              <button class="icon-btn" type="submit" title="Delete folder">✕</button>
+            </form>
+          </span>
+        </div>
+        {% endfor %}
+
+        {% for file in files %}
+        <div class="row row-file">
+          <span class="row-name">
+            <span class="row-icon file-icon">▢</span>{{ file.original_name }}
+          </span>
+          <span class="col-size mono">{{ file.size | filesizeformat }}</span>
+          <span class="col-date mono">{{ file.uploaded_at.strftime('%d %b %Y') }}</span>
+          <span class="col-actions">
+            <a class="icon-btn" href="{{ url_for('drive.download', file_id=file.id) }}" title="Download">↓</a>
+            <form method="post" action="{{ url_for('drive.delete_file', file_id=file.id) }}"
+                  onsubmit="return confirm('Delete \'{{ file.original_name }}\'?');">
+              <button class="icon-btn" type="submit" title="Delete file">✕</button>
+            </form>
+          </span>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+    </div>
+  </section>
+</div>
+
+<!-- Upload form (hidden input, triggered by sidebar button + drag/drop) -->
+<form id="upload-form" method="post" action="{{ url_for('drive.upload') }}" enctype="multipart/form-data" hidden>
+  <input type="hidden" name="folder_id" value="{{ current_folder.id if current_folder else '' }}">
+  <input type="file" id="file-input" name="files" multiple>
+</form>
+
+<!-- New folder dialog -->
+<dialog id="new-folder-dialog">
+  <form method="post" action="{{ url_for('drive.create_folder') }}" class="dialog-form">
+    <input type="hidden" name="parent_id" value="{{ current_folder.id if current_folder else '' }}">
+    <h2>New folder</h2>
+    <label for="folder-name">Folder name</label>
+    <input id="folder-name" name="name" type="text" required autofocus>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="cancel-new-folder">Cancel</button>
+      <button type="submit" class="btn btn-primary">Create</button>
+    </div>
+  </form>
+</dialog>
+
+{% endblock %}

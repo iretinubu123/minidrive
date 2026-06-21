@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}minidrive{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('drive.dashboard') }}">
+    <span class="brand-mark">▤</span> minidrive
+  </a>
+  <form class="search-form" action="{{ url_for('drive.search') }}" method="get">
+    <input type="search" name="q" placeholder="Search your files…" value="{{ request.args.get('q', '') }}">
+  </form>
+  <div class="user-chip">
+    <span class="user-name">{{ current_user.username }}</span>
+    <a class="logout-link" href="{{ url_for('auth.logout') }}">Log out</a>
+  </div>
+</header>
+{% endif %}
+
+<main class="page {% if not current_user.is_authenticated %}page-auth{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

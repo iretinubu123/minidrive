@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in · minidrive{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-mark">▤</div>
+  <h1>Log in to minidrive</h1>
+  <p class="auth-sub">Your files, wherever you left them.</p>
+
+  <form method="post" class="auth-form">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+  </form>
+
+  <p class="auth-switch">No account yet? <a href="{{ url_for('auth.register') }}">Create one</a></p>
+</div>
+{% endblock %}

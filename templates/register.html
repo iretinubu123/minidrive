@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Create account · minidrive{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-mark">▤</div>
+  <h1>Create your drive</h1>
+  <p class="auth-sub">100 MB of free space, no strings attached.</p>
+
+  <form method="post" class="auth-form">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+    <p class="field-hint">At least 6 characters.</p>
+
+    <button type="submit" class="btn btn-primary btn-block">Create account</button>
+  </form>
+
+  <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

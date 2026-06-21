@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Search · minidrive{% endblock %}
+{% block content %}
+
+<div class="drive-shell">
+  <section class="drive-main drive-main-wide">
+    <h1 class="search-title">
+      {% if query %}Results for "{{ query }}"{% else %}Search your drive{% endif %}
+    </h1>
+
+    <div class="listing">
+      {% if query and not results %}
+        <div class="empty-state">
+          <div class="empty-mark">▢</div>
+          <p>No files matched "{{ query }}".</p>
+        </div>
+      {% elif results %}
+        <div class="listing-head">
+          <span class="col-name">Name</span>
+          <span class="col-size">Size</span>
+          <span class="col-date">Uploaded</span>
+          <span class="col-actions"></span>
+        </div>
+        {% for file in results %}
+        <div class="row row-file">
+          <span class="row-name">
+            <span class="row-icon file-icon">▢</span>{{ file.original_name }}
+            {% if file.folder %}<span class="row-location">in {{ file.folder.name }}</span>{% endif %}
+          </span>
+          <span class="col-size mono">{{ file.size | filesizeformat }}</span>
+          <span class="col-date mono">{{ file.uploaded_at.strftime('%d %b %Y') }}</span>
+          <span class="col-actions">
+            <a class="icon-btn" href="{{ url_for('drive.download', file_id=file.id) }}" title="Download">↓</a>
+            <form method="post" action="{{ url_for('drive.delete_file', file_id=file.id) }}"
+                  onsubmit="return confirm('Delete \'{{ file.original_name }}\'?');">
+              <button class="icon-btn" type="submit" title="Delete file">✕</button>
+            </form>
+          </span>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
